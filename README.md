@@ -2,46 +2,80 @@
 
 GitHub token capability auditor. Analyzes Personal Access Tokens to determine their permissions, accessible resources, and potential security implications.
 
-## Installation
+## Quick Start (Recommended)
+
+Using [uv](https://github.com/astral-sh/uv) - no installation required:
 
 ```bash
-pip install -r requirements.txt
+# Run directly without installing
+uvx --from git+https://github.com/LaconicNetwork/token-checker token-checker <token>
+
+# Or check specific org
+uvx --from git+https://github.com/LaconicNetwork/token-checker token-checker --org Zenith-Foundation <token>
+```
+
+## Installation Options
+
+### Option 1: uv (fastest)
+
+```bash
+git clone https://github.com/LaconicNetwork/token-checker
+cd token-checker
+uv sync
+uv run token-checker <token>
+```
+
+### Option 2: pip + venv (traditional)
+
+```bash
+git clone https://github.com/LaconicNetwork/token-checker
+cd token-checker
+python -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+pip install -e .
+token-checker <token>
 ```
 
 ## Usage
 
 ```bash
-# Pass token as argument
-python token_checker.py ghp_xxxxx
+# Full audit
+token-checker ghp_xxxxx
 
-# Or use environment variable
+# Use environment variable
 export GITHUB_TOKEN=ghp_xxxxx
-python token_checker.py
+token-checker
 
 # Output as JSON
-python token_checker.py --json ghp_xxxxx > report.json
+token-checker --json ghp_xxxxx > report.json
 
 # Check access to specific organization
-python token_checker.py --org Zenith-Foundation ghp_xxxxx
+token-checker --org Zenith-Foundation ghp_xxxxx
 ```
 
 ## What It Checks
 
-- **Token Type**: Classic PAT vs Fine-grained token
-- **OAuth Scopes**: Full list of granted scopes
-- **User Info**: Authenticated user details
-- **Organizations**: Accessible orgs and role (member/admin)
-- **Repositories**: Accessible repos with permission levels (read/push/admin)
-- **Packages**: Access to GitHub Container Registry (ghcr.io)
-- **Rate Limits**: Current API rate limit status
+| Check | Description |
+|-------|-------------|
+| **Token Type** | Classic PAT vs Fine-grained token |
+| **OAuth Scopes** | Full list of granted scopes |
+| **User Info** | Authenticated user details |
+| **Organizations** | Accessible orgs and role (member/admin) |
+| **Repositories** | Accessible repos with permission levels (read/push/admin) |
+| **Packages** | Access to GitHub Container Registry (ghcr.io) |
+| **Rate Limits** | Current API rate limit status |
 
 ## Security Recommendations
 
 The tool flags potentially dangerous permissions:
-- `repo` scope (full repository access)
-- `admin:org` (organization admin)
-- `write:packages` / `delete:packages` (container registry access)
-- `workflow` (GitHub Actions modification)
+
+| Scope | Risk Level | Description |
+|-------|------------|-------------|
+| `repo` | ⚠️ High | Full access to all repositories |
+| `admin:org` | ⚠️ High | Organization admin |
+| `delete:packages` | 🚨 Critical | Can delete container images |
+| `workflow` | ⚠️ High | Can modify GitHub Actions |
+| `write:packages` | ⚠️ Medium | Can push to container registry |
 
 ## Example Output
 
